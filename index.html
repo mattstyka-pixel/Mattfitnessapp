@@ -30,6 +30,7 @@
   --lime: #629d13;      /* exercise: big numbers */
   --lime-text: #4d7c0f; /* exercise: small text, labeled buttons */
   --lime-light: #a8e05f;/* exercise on dark panels */
+  --over: #c2410c;      /* over budget: overflow arc, number, label */
   --font-display: "Roboto Slab", Georgia, serif;
   --font-label: "Oswald", "Arial Narrow", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -89,7 +90,8 @@ button { cursor: pointer; }
 .ring svg { display: block; }
 .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .ring .big { font-size: 46px; line-height: 1; color: var(--blue); }
-.ring .big.over { color: var(--ink); }
+.ring .big.over { color: var(--over); }
+.ring .eyebrow.over { color: var(--over); }
 .strip { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .strip > div { padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-right: 1px solid var(--stone); }
 .strip > div:last-child { border-right: 0; }
@@ -430,6 +432,7 @@ function viewToday() {
   const k = S.date, t = totals(k), d = day(k);
   const C = 552.9, pct = t.budget > 0 ? Math.min(t.food / t.budget, 1) : 0;
   const over = t.remaining < 0;
+  const overPct = over && t.budget > 0 ? Math.min(-t.remaining / t.budget, 1) : 0;
   const isToday = k === todayKey();
   const meals = MEALS.map(([id, label]) => {
     const items = d.foods.filter((f) => f.meal === id);
@@ -453,11 +456,12 @@ function viewToday() {
     ${S.data.sample ? '<div class="banner" style="margin-top:16px"><span>You’re looking at a sample week.</span><button data-act="clearSample">Start fresh</button></div>' : ''}
     <section class="ringwrap" aria-label="Calories ${over ? 'over budget' : 'remaining'}">
       <div class="ring">
-        <svg role="img" aria-label="${Math.round(pct * 100)} percent of the day’s calorie budget eaten" width="210" height="210" viewBox="0 0 200 200">
+        <svg role="img" aria-label="${over ? Math.round((1 + overPct) * 100) : Math.round(pct * 100)} percent of the day’s calorie budget eaten" width="210" height="210" viewBox="0 0 200 200">
           <circle cx="100" cy="100" r="88" fill="none" stroke="var(--track)" stroke-width="14"/>
           <circle class="prog" cx="100" cy="100" r="88" fill="none" stroke="var(--blue)" stroke-width="14" stroke-dasharray="${(pct * C).toFixed(1)} ${C}" transform="rotate(-90 100 100)"/>
+          ${over ? `<circle class="prog" cx="100" cy="100" r="88" fill="none" stroke="var(--over)" stroke-width="14" stroke-dasharray="${(overPct * C).toFixed(1)} ${C}" transform="rotate(-90 100 100)"/>` : ''}
         </svg>
-        <div class="center"><span class="num big${over ? ' over' : ''}">${fmt(Math.abs(t.remaining))}</span><span class="eyebrow">${over ? 'Over budget' : 'Remaining'}</span></div>
+        <div class="center"><span class="num big${over ? ' over' : ''}">${fmt(Math.abs(t.remaining))}</span><span class="eyebrow${over ? ' over' : ''}">${over ? 'Over budget' : 'Remaining'}</span></div>
       </div>
       <div class="card strip">
         <div><span class="num">${fmt(t.target)}</span><span class="label">Target</span></div>
